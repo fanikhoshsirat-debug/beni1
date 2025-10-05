@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>افزودن مخاطب — نوشت‌افزار خوش‌سیرت</title>
+  <style>
+    body{font-family:sans-serif;direction:rtl;padding:20px}
+    button{font-size:18px;padding:12px 18px;border-radius:8px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>افزودن مخاطب</h1>
+  <p>با زدن دکمهٔ زیر فایل vCard ساخته می‌شود و گوشیِ کاربر گزینهٔ افزودن به مخاطبین را نمایش می‌دهد.</p>
+
+  <button id="saveContact">ذخیره مخاطب در گوشی</button>
+
+  <script>
+    const contact = {
+      fn: "علیرضا خوش‌سیرت",
+      org: "نوشت‌افزار خوش‌سیرت",
+      title: "مالک",
+      tel_work: "+989120461042",
+      email: "info@example.com",
+      url: "https://novshta.example",
+      adr: "Tehran;;مرزداران;;;", 
+      note: "طراحی و چاپ کارت ویزیت - نوشت‌افزار خوش‌سیرت"
+    };
+
+    function buildVCard(c) {
+      const lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `FN:${c.fn}`,
+        `ORG:${c.org}`,
+        `TITLE:${c.title}`,
+      ];
+      if (c.tel_work) lines.push(`TEL;TYPE=WORK,VOICE:${c.tel_work}`);
+      if (c.email) lines.push(`EMAIL:${c.email}`);
+      if (c.url) lines.push(`URL:${c.url}`);
+      if (c.adr) lines.push(`ADR;TYPE=WORK:${c.adr}`);
+      if (c.note) lines.push(`NOTE:${c.note}`);
+      lines.push("END:VCARD");
+      return lines.join("\r\n");
+    }
+
+    document.getElementById("saveContact").addEventListener("click", () => {
+      const vcard = buildVCard(contact);
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${contact.fn.replace(/\s+/g,'_')}.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    });
+  </script>
+</body>
+</html>
